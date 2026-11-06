@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conexión Bíblica 2027</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0a1128">
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, set, get, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCTEBKbxqj7sxD9xvssYNDnumCPQsqdnBk",
+            authDomain: "conebi27.firebaseapp.com",
+            databaseURL: "https://conebi27-default-rtdb.firebaseio.com",
+            projectId: "conebi27",
+            storageBucket: "conebi27.firebasestorage.app",
+            messagingSenderId: "914138861967",
+            appId: "1:914138861967:web:d454bf37ce2f3adbe17bfa"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        window.firebaseRTDB = { db, ref, set, get, remove };
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <style>
+        :root {
+            --azul-profundo: #0a1128; --azul-tarjeta: #1b2a5e; --dorado: #f9a826; 
+            --naranja: #e86a1d; --blanco: #ffffff; --gris: #b0b0b0;
+            --verde: #4caf50; --rojo: #f44336; --morado: #9c27b0; --cyan: #00bcd4;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        body {
+            background-color: var(--azul-profundo);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(27, 42, 94, 0.9) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(232, 106, 29, 0.15) 0%, transparent 40%);
+            color: var(--blanco);
+            min-height: 100vh;
+            display: flex; flex-direction: column; align-items: center;
+            padding: 20px 20px 60px 20px;
+        }
+
+        .pantalla { display: none; width: 100%; max-width: 450px; animation: slideIn 0.4s ease-out; }
+        .pantalla.activa { display: block; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        @keyframes shine { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
+        @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+        .titulo-principal {
+            background: linear-gradient(90deg, var(--dorado), var(--naranja), var(--dorado));
+            background-size: 200% auto;
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center; font-style: italic; text-transform: uppercase;
+            font-size: 26px; margin-bottom: 5px; letter-spacing: 1px;
+            animation: shine 3s linear infinite;
+        }
+        .subtitulo { text-align: center; color: var(--gris); font-size: 14px; margin-bottom: 20px; }
+
+        .btn-tarjeta {
+            background: linear-gradient(145deg, var(--azul-tarjeta), #142046);
+            border: 2px solid var(--dorado); border-radius: 15px; padding: 18px;
+            width: 100%; margin-bottom: 12px; cursor: pointer; text-align: left;
+            transition: all 0.3s; display: flex; align-items: center; gap: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .btn-tarjeta:hover { transform: translateY(-3px); border-color: var(--naranja); }
+        .btn-tarjeta:active { transform: scale(0.97); }
+        
+        .btn-tarjeta.aventureros { border-color: #ffc107; }
+        .btn-tarjeta.conquistadores { border-color: #f44336; }
+        .btn-tarjeta.jovenes { border-color: #2196f3; }
+        .btn-tarjeta.adultos { border-color: #4caf50; }
+        .btn-tarjeta.conflicto { border-color: #9c27b0; }
+        .btn-tarjeta.aleatorio { border-color: var(--cyan); background: linear-gradient(145deg, #0d3b4f, #142046); }
+        
+        .icono-tarjeta { font-size: 28px; padding: 8px; border-radius: 50%; background: rgba(249, 168, 38, 0.2); }
+        .btn-tarjeta h3 { color: var(--dorado); font-size: 17px; margin-bottom: 3px; }
+        .btn-tarjeta p { font-size: 12px; color: var(--gris); }
+
+        .btn-principal {
+            background: linear-gradient(90deg, var(--naranja), var(--dorado));
+            color: var(--azul-profundo); border: none; padding: 15px; border-radius: 30px;
+            font-weight: 900; font-size: 15px; width: 100%; margin-top: 15px; cursor: pointer;
+            box-shadow: 0 6px 20px rgba(232, 106, 29, 0.4); text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn-principal:disabled { opacity: 0.5; }
+
+        .btn-peligro {
+            background: transparent; border: 2px solid var(--rojo); color: var(--rojo);
+            padding: 12px; border-radius: 30px; font-weight: 900; font-size: 14px;
+            width: 100%; margin-top: 10px; cursor: pointer;
+        }
+
+        .btn-volver {
+            background: transparent; border: 1px solid var(--dorado); color: var(--dorado);
+            padding: 8px 15px; border-radius: 20px; font-size: 13px; cursor: pointer;
+            margin-bottom: 15px; display: inline-flex; align-items: center; gap: 5px;
+        }
+
+        .texto-biblico {
+            background-color: rgba(27, 42, 94, 0.6); padding: 20px; border-radius: 15px;
+            line-height: 1.8; font-size: 16px; max-height: 45vh; overflow-y: auto;
+            margin-top: 15px; border-left: 5px solid var(--dorado);
+        }
+        .texto-biblico p { margin-bottom: 12px; }
+        .texto-biblico strong { color: var(--dorado); margin-right: 5px; }
+        
+        .audio-container {
+            background: var(--azul-tarjeta); padding: 10px; border-radius: 30px;
+            display: flex; align-items: center; gap: 15px; margin-top: 15px; border: 1px solid var(--dorado);
+        }
+        .audio-btn {
+            background: var(--dorado); border: none; width: 50px; height: 50px;
+            border-radius: 50%; font-size: 20px; cursor: pointer;
+            display: flex; justify-content: center; align-items: center; color: var(--azul-profundo);
+        }
+        .audio-info { flex: 1; font-size: 12px; color: var(--gris); }
+
+        /* --- TRIVIA --- */
+        .barra-trivia-fondo {
+            background: rgba(0,0,0,0.4); border-radius: 10px; height: 12px; width: 100%;
+            margin-bottom: 10px; overflow: hidden; border: 1px solid rgba(249, 168, 38, 0.3);
+        }
+        .barra-trivia-relleno {
+            background: linear-gradient(90deg, var(--naranja), var(--dorado));
+            height: 100%; width: 0%; transition: width 0.4s;
+        }
+        
+        .timer-box {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 10px; font-size: 14px; font-weight: bold;
+        }
+        .timer-box .contador-tiempo {
+            background: var(--azul-tarjeta); padding: 5px 12px; border-radius: 15px;
+            color: var(--dorado); border: 1px solid var(--dorado);
+        }
+        .timer-box .contador-tiempo.urgente {
+            background: var(--rojo); color: white; border-color: var(--rojo);
+            animation: pulse 0.5s infinite;
+        }
+        .contador-aciertos { color: var(--verde); }
+
+        .pregunta-box {
+            background: var(--azul-tarjeta); padding: 20px; border-radius: 20px;
+            margin-top: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border-top: 5px solid var(--naranja);
+        }
+        .opcion-btn {
+            background-color: rgba(10, 17, 40, 0.8); border: 2px solid rgba(249, 168, 38, 0.3);
+            color: var(--blanco); padding: 14px; border-radius: 12px; width: 100%;
+            margin-top: 10px; cursor: pointer; text-align: left; font-size: 15px;
+            transition: all 0.2s;
+        }
+        .opcion-btn:hover { border-color: var(--dorado); background-color: rgba(249, 168, 38, 0.1); }
+        .opcion-btn.correcta { background-color: var(--verde); border-color: var(--verde); }
+        .opcion-btn.incorrecta { background-color: var(--rojo); border-color: var(--rojo); animation: shake 0.4s; }
+        .opcion-btn:disabled { cursor: not-allowed; opacity: 0.8; }
+        
+        .feedback { margin-top: 15px; font-weight: bold; text-align: center; font-size: 20px; }
+        .feedback.felicitacion { color: var(--verde); animation: pulse 0.5s; }
+        .feedback.error { color: var(--rojo); animation: shake 0.4s; }
+
+        /* --- RESULTADOS --- */
+        .resultado-box {
+            background: var(--azul-tarjeta); border-radius: 20px; padding: 25px 20px;
+            text-align: center; margin-top: 20px; border: 2px solid var(--dorado);
+        }
+        .resultado-icono { font-size: 60px; margin-bottom: 15px; }
+        .resultado-titulo { color: var(--dorado); font-size: 24px; margin-bottom: 10px; }
+        .resultado-numero { font-size: 50px; font-weight: 900; color: var(--blanco); }
+        .resultado-texto { font-size: 14px; color: var(--gris); margin-bottom: 15px; }
+        .resultado-porcentaje {
+            background: linear-gradient(90deg, var(--naranja), var(--dorado));
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 32px; font-weight: 900;
+        }
+        .puntos-ganados {
+            background: rgba(76, 175, 80, 0.2); border: 2px solid var(--verde);
+            padding: 10px; border-radius: 10px; margin-top: 15px;
+            color: var(--verde); font-weight: bold; font-size: 18px;
+        }
+
+        /* --- DASHBOARD --- */
+        .dashboard-header {
+            background: linear-gradient(145deg, var(--azul-tarjeta), #142046);
+            border-radius: 20px; padding: 20px; margin-bottom: 15px;
+            border: 2px solid var(--dorado); text-align: center;
+        }
+        .avatar-usuario {
+            width: 70px; height: 70px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--dorado), var(--naranja)); 
+            color: var(--azul-profundo);
+            display: flex; justify-content: center; align-items: center;
+            font-size: 30px; font-weight: bold; margin: 0 auto 10px auto;
+            animation: pulse 3s ease-in-out infinite;
+        }
+        .nombre-usuario { font-size: 20px; font-weight: bold; margin-bottom: 5px; }
+        .perfil-usuario { color: var(--dorado); font-size: 12px; text-transform: uppercase; }
+
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .stat-card {
+            background: var(--azul-tarjeta); border-radius: 15px; padding: 12px;
+            text-align: center; border: 1px solid rgba(249, 168, 38, 0.3);
+        }
+        .stat-valor { font-size: 22px; font-weight: bold; color: var(--dorado); }
+        .stat-label { font-size: 10px; color: var(--gris); text-transform: uppercase; }
+
+        .progreso-card {
+            background: var(--azul-tarjeta); border-radius: 15px; padding: 15px;
+            margin-bottom: 12px; border: 1px solid rgba(249, 168, 38, 0.3);
+        }
+        .progreso-titulo { color: var(--dorado); font-size: 13px; font-weight: bold; margin-bottom: 8px; }
+        .progreso-barra-fondo {
+            background: rgba(0,0,0,0.4); border-radius: 10px; height: 15px;
+            overflow: hidden; border: 1px solid rgba(249, 168, 38, 0.3);
+        }
+        .progreso-barra-relleno {
+            background: linear-gradient(90deg, var(--naranja), var(--dorado));
+            height: 100%; width: 0%; transition: width 0.5s;
+        }
+        .progreso-info { display: flex; justify-content: space-between; margin-top: 5px; font-size: 11px; color: var(--gris); }
+
+        .racha-card {
+            background: linear-gradient(135deg, var(--naranja), var(--dorado));
+            border-radius: 15px; padding: 15px; margin-bottom: 15px;
+            color: var(--azul-profundo); text-align: center;
+        }
+        .racha-numero { font-size: 28px; font-weight: 900; }
+        .racha-label { font-size: 11px; font-weight: bold; text-transform: uppercase; }
+
+        .btn-menu-rapido { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+        .btn-menu-rapido button {
+            flex: 1; min-width: 100px; padding: 12px; border-radius: 15px; border: none;
+            cursor: pointer; font-weight: bold; font-size: 12px;
+            display: flex; flex-direction: column; align-items: center; gap: 5px;
+        }
+        .btn-leer { background: var(--azul-tarjeta); color: var(--dorado); border: 2px solid var(--dorado) !important; }
+        .btn-stats { background: var(--azul-tarjeta); color: var(--blanco); border: 2px solid var(--naranja) !important; }
+        .btn-aleatorio { background: var(--azul-tarjeta); color: var(--cyan); border: 2px solid var(--cyan) !important; }
+
+        /* --- ADMIN --- */
+        .admin-tabs { display: flex; gap: 5px; margin-bottom: 20px; }
+        .admin-tab {
+            flex: 1; padding: 8px; border-radius: 10px; background: var(--azul-tarjeta);
+            color: var(--gris); border: 1px solid rgba(249, 168, 38, 0.2);
+            cursor: pointer; font-size: 10px; font-weight: bold; text-align: center;
+        }
+        .admin-tab.active {
+            background: linear-gradient(90deg, var(--naranja), var(--dorado));
+            color: var(--azul-profundo);
+        }
+        .admin-panel { display: none; }
+        .admin-panel.active { display: block; }
+
+        .pregunta-admin-item {
+            background: rgba(10, 17, 40, 0.8); border: 1px solid rgba(249, 168, 38, 0.3);
+            border-radius: 10px; padding: 12px; margin-bottom: 10px;
+            display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+        }
+        .pregunta-info { flex: 1; font-size: 12px; }
+        .pregunta-info strong { color: var(--dorado); }
+        .correcta-admin { color: var(--verde); font-size: 11px; }
+        .btn-eliminar {
+            background: transparent; border: 1px solid var(--rojo); color: var(--rojo);
+            padding: 5px 10px; border-radius: 8px; cursor: pointer; font-size: 11px;
+        }
+        .capitulo-admin-bloque {
+            background: rgba(27, 42, 94, 0.5); border-radius: 12px;
+            padding: 12px; margin-bottom: 12px; border: 1px solid rgba(249, 168, 38, 0.2);
+        }
+        .capitulo-admin-titulo {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 10px; color: var(--dorado); font-weight: bold; font-size: 14px;
+        }
+        .btn-eliminar-cap {
+            background: rgba(244, 67, 54, 0.2); border: 1px solid var(--rojo); color: var(--rojo);
+            padding: 4px 8px; border-radius: 8px; cursor: pointer; font-size: 10px;
+        }
+        .contenido-admin {
+            background: rgba(10, 17, 40, 0.8); border-radius: 10px; padding: 12px;
+            font-size: 12px; color: var(--gris);
+        }
+
+        .input-nombre {
+            width: 100%; padding: 15px; border-radius: 12px;
+            border: 2px solid var(--dorado); background: rgba(10,17,40,0.5);
+            color: var(--blanco); font-size: 16px; text-align: center; margin-top: 10px;
+        }
+
+        .menu-config {
+            background: var(--azul-tarjeta); border-radius: 20px; padding: 18px;
+            margin-top: 15px; border: 1px solid rgba(249, 168, 38, 0.3);
+        }
+        .btn-excel {
+            background-color: #1d6f42; color: white; border: none; padding: 12px;
+            border-radius: 10px; width: 100%; margin-top: 8px; font-weight: bold;
+            cursor: pointer; font-size: 13px;
+        }
+        .preview-box {
+            background: rgba(10, 17, 40, 0.8); border: 1px solid var(--dorado);
+            border-radius: 10px; padding: 12px; margin-top: 15px;
+            max-height: 300px; overflow-y: auto; font-size: 13px;
+        }
+        .versiculo-preview { margin-bottom: 10px; border-bottom: 1px dashed rgba(249, 168, 38, 0.2); padding-bottom: 10px; }
+        .info-detectada {
+            background: rgba(76, 175, 80, 0.2); border-left: 4px solid var(--verde);
+            padding: 10px; margin-top: 10px; border-radius: 5px; font-size: 13px;
+        }
+        .sin-datos { text-align: center; padding: 30px; color: var(--gris); font-style: italic; font-size: 13px; }
+
+        .footer-firma {
+            text-align: center; font-size: 10px; color: var(--gris);
+            margin-top: 25px; padding: 8px;
+            border-top: 1px solid rgba(249, 168, 38, 0.2);
+        }
+        .footer-firma strong { color: var(--dorado); }
+
+        .perfil-activo-badge {
+            background: rgba(76, 175, 80, 0.2); color: var(--verde);
+            padding: 3px 8px; border-radius: 20px; font-size: 10px;
+            display: inline-block; margin-top: 5px;
+        }
+
+        .toggle-musica {
+            display: flex; align-items: center; justify-content: space-between;
+            background: var(--azul-tarjeta); padding: 12px; border-radius: 12px;
+            margin-top: 15px; border: 1px solid rgba(249, 168, 38, 0.3);
+        }
+        .toggle-musica span { font-size: 13px; color: var(--gris); }
+        .switch {
+            position: relative; width: 50px; height: 26px; background: #333; border-radius: 13px;
+            cursor: pointer; transition: 0.3s;
+        }
+        .switch.on { background: var(--verde); }
+        .switch::after {
+            content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
+            background: white; border-radius: 50%; transition: 0.3s;
+        }
+        .switch.on::after { left: 27px; }
+
+        .btn-editar-nombre {
+            background: transparent; border: 1px solid var(--dorado); color: var(--dorado);
+            padding: 6px 12px; border-radius: 15px; font-size: 11px; cursor: pointer;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. PERFILES -->
+    <div id="pantalla-perfiles" class="pantalla activa">
+        <h1 class="titulo-principal">Conexión Bíblica</h1>
+        <p class="subtitulo">2027 • Selecciona tu perfil</p>
+        
+        <div class="btn-tarjeta aventureros" onclick="seleccionarPerfil('aventureros')">
+            <div class="icono-tarjeta">🟡</div>
+            <div><h3>AVENTUREROS</h3><p>4 a 9 años</p><span class="perfil-activo-badge" id="badge-aventureros" style="display:none;"></span></div>
+        </div>
+        <div class="btn-tarjeta conquistadores" onclick="seleccionarPerfil('conquistadores')">
+            <div class="icono-tarjeta">🔴</div>
+            <div><h3>CONQUISTADORES</h3><p>10 a 15 años</p><span class="perfil-activo-badge" id="badge-conquistadores" style="display:none;"></span></div>
+        </div>
+        <div class="btn-tarjeta jovenes" onclick="seleccionarPerfil('jovenes')">
+            <div class="icono-tarjeta">🔵</div>
+            <div><h3>JÓVENES / GUÍAS</h3><p>18 a 30 años</p><span class="perfil-activo-badge" id="badge-jovenes" style="display:none;"></span></div>
+        </div>
+        <div class="btn-tarjeta adultos" onclick="seleccionarPerfil('adultos')">
+            <div class="icono-tarjeta">🟢</div>
+            <div><h3>JÓVENES ADULTOS</h3><p>+31 años</p><span class="perfil-activo-badge" id="badge-adultos" style="display:none;"></span></div>
+        </div>
+
+        <p style="text-align: center; margin-top: 25px;">
+            <span onclick="pedirPin()" style="color: rgba(255,255,255,0.2); font-size: 11px; cursor: pointer;">⚙️ Admin</span>
+        </p>
+    </div>
+
+    <!-- 2. NOMBRE -->
+    <div id="pantalla-nombre" class="pantalla">
+        <button class="btn-volver" onclick="mostrarPantalla('pantalla-perfiles')">← Cambiar Perfil</button>
+        <h2 class="titulo-principal" style="font-size: 20px;">¿Cómo te llamas?</h2>
+        <p class="subtitulo">Tu nombre aparecerá en tus estadísticas</p>
+        <div style="text-align: center; font-size: 60px; margin: 20px 0;">👤</div>
+        <input type="text" id="input-nombre-usuario" class="input-nombre" placeholder="Escribe tu nombre" maxlength="20">
+        <button class="btn-principal" onclick="guardarNombre()">Continuar →</button>
+    </div>
+
+    <!-- 3. DASHBOARD -->
+    <div id="pantalla-dashboard" class="pantalla">
+        <div class="dashboard-header">
+            <div class="avatar-usuario" id="avatar-inicial">?</div>
+            <div class="nombre-usuario" id="nombre-dashboard">Usuario</div>
+            <div class="perfil-usuario" id="perfil-dashboard">Perfil</div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-valor" id="stat-puntos">0</div><div class="stat-label">Puntos</div></div>
+            <div class="stat-card"><div class="stat-valor" id="stat-preguntas">0</div><div class="stat-label">Preguntas</div></div>
+            <div class="stat-card"><div class="stat-valor" id="stat-correctas">0</div><div class="stat-label">Correctas</div></div>
+            <div class="stat-card"><div class="stat-valor" id="stat-incorrectas">0</div><div class="stat-label">Incorrectas</div></div>
+        </div>
+
+        <div class="racha-card">
+            <div class="racha-numero">🔥 <span id="stat-racha">0</span></div>
+            <div class="racha-label">Días consecutivos</div>
+        </div>
+
+        <div class="progreso-card">
+            <div class="progreso-titulo">📖 Progreso de Estudio</div>
+            <div class="progreso-barra-fondo"><div class="progreso-barra-relleno" id="progreso-estudio"></div></div>
+            <div class="progreso-info"><span id="progreso-estudio-texto">0 de 0</span><span id="progreso-estudio-porcentaje">0%</span></div>
+        </div>
+
+        <div class="btn-menu-rapido">
+            <button class="btn-leer" onclick="irACapitulos()"><span style="font-size: 20px;">📖</span><span>Leer Biblia</span></button>
+            <button class="btn-stats" onclick="irAEstadisticas()"><span style="font-size: 20px;">📊</span><span>Estadísticas</span></button>
+        </div>
+        <div class="btn-menu-rapido">
+            <button class="btn-aleatorio" onclick="iniciarTriviaAleatoria()"><span style="font-size: 20px;">🎲</span><span>Trivia Aleatoria</span></button>
+        </div>
+
+        <div class="toggle-musica">
+            <span>🎵 Música de fondo</span>
+            <div class="switch" id="switch-musica" onclick="toggleMusica()"></div>
+        </div>
+
+        <button class="btn-volver" onclick="mostrarPantalla('pantalla-perfiles')" style="width:100%; margin-top:15px; text-align:center; display:block;">← Cambiar de Perfil</button>
+
+        <div class="footer-firma">Hecha por <strong>Anby Ministerio</strong></div>
+    </div>
+
+    <!-- 4. CAPÍTULOS -->
+    <div id="pantalla-capitulos" class="pantalla">
+        <button class="btn-volver" onclick="mostrarPantalla('pantalla-dashboard')">← Volver</button>
+        <h2 class="titulo-principal" style="font-size: 20px;" id="titulo-perfil">Capítulos</h2>
+        <p class="subtitulo" id="subtitulo-libro">Apocalipsis (RV1995)</p>
+        <div id="lista-capitulos"></div>
+        <div class="footer-firma">Hecha por <strong>Anby Ministerio</strong></div>
+    </div>
+
+    <!-- 5. LECTURA -->
+    <div id="pantalla-lectura" class="pantalla">
+        <button class="btn-volver" onclick="volverACapitulos()">← Volver</button>
+        <h2 class="titulo-principal" style="font-size: 20px;" id="titulo-lectura">Apocalipsis 1</h2>
+        <div class="audio-container">
+            <button class="audio-btn" onclick="toggleAudio()" id="btn-play">▶</button>
+            <div class="audio-info" id="estado-audio">Cargando audio...</div>
+            <audio id="reproductor" onended="audioTerminado()"></audio>
+        </div>
+        <div class="texto-biblico" id="texto-biblico">Cargando texto...</div>
+        <button class="btn-principal" onclick="iniciarTrivia()" style="margin-top: 20px;">🎮 Jugar Trivia</button>
+        <div class="footer-firma">Hecha por <strong>Anby Ministerio</strong></div>
+    </div>
+
+    <!-- 6. TRIVIA -->
+    <div id="pantalla-trivia" class="pantalla">
+        <button class="btn-volver" onclick="volverALectura()">← Salir</button>
+        <h2 class="titulo-principal" style="font-size: 20px;">Trivia Bíblica</h2>
+        <div class="barra-trivia-fondo"><div class="barra-trivia-relleno" id="barra-trivia"></div></div>
+        <div class="timer-box">
+            <span class="contador-tiempo" id="contador-tiempo">⏱️ 30s</span>
+            <span class="contador-aciertos" id="contador-aciertos">✅ 0</span>
+        </div>
+        <div class="pregunta-box">
+            <h3 id="texto-pregunta" style="color: var(--dorado); margin-bottom: 10px;">Cargando...</h3>
+            <div id="contenedor-opciones"></div>
+            <div id="feedback-trivia" class="feedback"></div>
+        </div>
+        <button class="btn-principal" id="btn-siguiente" onclick="siguientePregunta()" style="display: none;">Siguiente →</button>
+        <div class="footer-firma">Hecha por <strong>Anby Ministerio</strong></div>
+    </div>
+
+    <!-- 7. RESULTADOS -->
+    <div id="pantalla-resultados" class="pantalla">
+        <h2 class="titulo-principal" style="font-size: 20px;">¡Trivia Completada!</h2>
+        <div class="resultado-box">
+            <div class="resultado-icono" id="resultado-icono">🎉</div>
+            <h3 class="resultado-titulo" id="resultado-titulo">¡Buen trabajo!</h3>
+            <div class="resultado-numero"><span id="resultado-aciertos">0</span> / <span id="resultado-total">0</span></div>
+            <p class="resultado-texto">Respuestas correctas</p>
+            <div class="resultado-porcentaje" id="resultado-porcentaje">0%</div>
+            <p class="resultado-texto" id="resultado-mensaje"></p>
+            <div class="puntos-ganados">+<span id="resultado-puntos">0</span> Puntos</div>
+        </div>
+        <button class="btn-principal" onclick="reiniciarTrivia()">🔄 Reintentar</button>
+        <button class="btn-peligro" onclick="irADashboard()">Volver al Inicio</button>
+        <div class="footer-firma">Hecha por <strong>Anby Ministerio</strong></div>
+    </div>
+
+    <!-- 8. ESTADÍSTICAS -->
+    <div id="pantalla-estadisticas" class="pantalla">
+        <button class="btn-volver" onclick="mostrarPantalla('pantalla-dashboard')">← Volver</button>
+        <h2 class="titulo-principal" style="font-size: 20px;">Mis Estadísticas</h2>
+        <div class="dashboard-header">
+            <div class="avatar-usuario" id="avatar-stats">?</div>
+            <div class="nombre-usuario" id="nombre-stats">Usuario</div>
+            <div class="perfil-usuario" id="perfil-stats">Perfil</div>
+            <button class="btn-editar-nombre" onclick="cambiarNombre()">✏️ Cambiar nombre</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-valor" id="stats-puntos">0</div><div class="stat-label">Puntos</div></div>
+            <div class="stat-card"><div class="stat-valor" id="stats-preguntas">0</div><div class="stat-label">Preguntas Contestadas</div></div>
+            <div class="stat-card"><div class="stat-valor" id="stats-correctas" style="color:var(--verde)">0</div><div class="stat-label">Correctas</div></div>
+            <div class="stat-card"><div class="stat-valor" id="stats-incorrectas" style="color:var(--rojo)">0</div><div class="stat-label">Incorrectas</div></div>
+            <div class="stat-card"><div class="stat-valor" id="stats-racha">0</div><div class="stat-label">Racha Días</div></div>
+            <div class="stat-card"><div class="stat-valor" id="stats-porcentaje">0%</div><div class="stat-label">% de Éxito</div></div>
+        </div>
+
+        <button class="btn-peligro" onclick="reiniciarEstadisticas()">🗑️ Reiniciar Estadísticas</button>
+        <div class="footer-firma">Hecha por <strong>Anby Ministerio</strong></div>
+    </div>
+
+    <!-- 9. ADMIN -->
+    <div id="pantalla-config" class="pantalla">
+        <button class="btn-volver" onclick="mostrarPantalla('pantalla-perfiles')">← Salir de Admin</button>
+        <h2 class="titulo-principal" style="font-size: 20px;">Panel Admin</h2>
+        
+        <div class="admin-tabs">
+            <div class="admin-tab active" onclick="cambiarTabAdmin('subir')">📤 Subir</div>
+            <div class="admin-tab" onclick="cambiarTabAdmin('preguntas')">🎮 Preguntas</div>
+            <div class="admin-tab" onclick="cambiarTabAdmin('biblia')">📖 Biblia</div>
+            <div class="admin-tab" onclick="cambiarTabAdmin('conflicto')">📚 Conflicto</div>
+            <div class="admin-tab" onclick="cambiarTabAdmin('audios')">🎵 Audios</div>
+        </div>
+
+        <div id="admin-subir" class="admin-panel active">
+            <div class="menu-config">
+                <label style="color: var(--dorado); font-weight: bold; display: block; margin-bottom: 8px; font-size: 13px;">1. Descargar Plantillas:</label>
+                <button class="btn-excel" onclick="descargarPlantilla('biblia')">📖 Plantilla Biblia (Versículos)</button>
+                <button class="btn-excel" onclick="descargarPlantilla('conflicto')">📚 Plantilla Conflicto (Párrafos)</button>
+                <button class="btn-excel" onclick="descargarPlantilla('audios')">🎵 Plantilla Audios</button>
+                <button class="btn-excel" onclick="descargarPlantilla('trivias')">🎮 Plantilla Trivias</button>
+                <hr style="border-color: rgba(255,255,255,0.1); margin: 15px 0;">
+                <label style="color: var(--dorado); font-weight: bold; font-size: 13px;">2. Subir Excel:</label>
+                <input type="file" id="archivo-excel" accept=".xlsx, .xls" style="display: none;" onchange="leerExcelParaPreview(event)">
+                <button class="btn-principal" onclick="document.getElementById('archivo-excel').click()">Seleccionar Excel</button>
+            </div>
+        </div>
+
+        <div id="admin-preguntas" class="admin-panel">
+            <div id="contenedor-preguntas-admin" style="max-height: 60vh; overflow-y: auto;"></div>
+        </div>
+
+        <div id="admin-biblia" class="admin-panel">
+            <div id="contenedor-biblia-admin" style="max-height: 60vh; overflow-y: auto;"></div>
+        </div>
+
+        <div id="admin-conflicto" class="admin-panel">
+            <div id="contenedor-conflicto-admin" style="max-height: 60vh; overflow-y: auto;"></div>
+        </div>
+
+        <div id="admin-audios" class="admin-panel">
+            <div id="contenedor-audios-admin" style="max-height: 60vh; overflow-y: auto;"></div>
+        </div>
+
+        <div class="footer-firma">Hecha por <strong>Anby Ministerio</strong></div>
+    </div>
+
+    <!-- 10. PREVIEW -->
+    <div id="pantalla-preview" class="pantalla">
+        <button class="btn-volver" onclick="cancelarSubida()">← Cancelar</button>
+        <h2 class="titulo-principal" style="font-size: 20px;">Vista Previa</h2>
+        <div class="info-detectada" id="info-tipo-detectado">Detectando...</div>
+        <div class="preview-box" id="contenido-preview"></div>
+        <button class="btn-principal" onclick="confirmarSubidaFirebase()" style="background: var(--verde);">✅ Confirmar</button>
+        <button class="btn-peligro" onclick="cancelarSubida()">❌ Cancelar</button>
+    </div>
+
+    <script>
+        // --- PERFILES ---
+        const PERFILES = {
+            'aventureros': { nombre: 'Aventureros', caps: [1, 12, 14, 21, 22] },
+            'conquistadores': { nombre: 'Conquistadores', caps: [1, 2, 3, 4, 5, 10, 11, 12, 13, 14, 19, 20, 21, 22] },
+            'jovenes': { nombre: 'Jóvenes / Guías', caps: Array.from({length: 22}, (_, i) => i + 1) },
+            'adultos': { nombre: 'Jóvenes Adultos', caps: Array.from({length: 22}, (_, i) => i + 1) }
+        };
+        const NOMBRES_PERFILES = { 'aventureros': 'Aventureros', 'conquistadores': 'Conquistadores', 'jovenes': 'Jóvenes / Guías', 'adultos': 'Jóvenes Adultos' };
+
+        // --- VARIABLES ---
+        let perfilActual = '';
+        let capituloActual = 1;
+        let libroActual = 'apocalipsis';
+        let preguntasCargadas = [];
+        let indicePregunta = 0;
+        let puntaje = 0;
+        let totalPreguntas = 0;
+        let datosTemporalesExcel = [];
+        let tipoTemporalExcel = "";
+        let timerInterval = null;
+        let tiempoRestante = 30;
+        let musicaActiva = false;
+        let musicaNodo = null;
+        let triviaAleatoria = false;
+
+        // --- DATOS MULTI-PERFIL ---
+        let datos = {
+            perfiles: {},
+            perfilActivo: null
+        };
+
+        // Inicializar perfiles
+        Object.keys(NOMBRES_PERFILES).forEach(p => {
+            datos.perfiles[p] = {
+                nombre: "", puntos: 0, triviasJugadas: 0,
+                preguntasTotales: 0, correctas: 0, incorrectas: 0,
+                capitulosLeidos: [], triviasCompletadas: [],
+                racha: 0, ultimaVisita: null
+            };
+        });
+
+        // --- INICIALIZACIÓN ---
+        window.addEventListener('DOMContentLoaded', () => {
+            cargarDatos();
+            actualizarBadgesPerfiles();
+        });
+
+        function cargarDatos() {
+            const guardado = localStorage.getItem('datos_cb2027_v2');
+            if (guardado) {
+                const datosGuardados = JSON.parse(guardado);
+                // Merge con estructura por defecto
+                Object.keys(datosGuardados.perfiles || {}).forEach(p => {
+                    if (datos.perfiles[p]) {
+                        datos.perfiles[p] = { ...datos.perfiles[p], ...datosGuardados.perfiles[p] };
+                    }
+                });
+                datos.perfilActivo = datosGuardados.perfilActivo;
+            }
+        }
+
+        function guardarDatos() {
+            localStorage.setItem('datos_cb2027_v2', JSON.stringify(datos));
+        }
+
+        function actualizarBadgesPerfiles() {
+            Object.keys(NOMBRES_PERFILES).forEach(perfil => {
+                const badge = document.getElementById(`badge-${perfil}`);
+                if (badge) {
+                    if (datos.perfiles[perfil].nombre) {
+                        badge.style.display = 'inline-block';
+                        badge.innerText = `✓ ${datos.perfiles[perfil].nombre}`;
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                }
+            });
+        }
+
+        // --- SONIDOS (Web Audio API) ---
+        let audioCtx = null;
+        function getAudioCtx() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            return audioCtx;
+        }
+
+        function sonidoAcierto() {
+            const ctx = getAudioCtx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.frequency.setValueAtTime(523, ctx.currentTime); // Do
+            osc.frequency.setValueAtTime(659, ctx.currentTime + 0.1); // Mi
+            osc.frequency.setValueAtTime(784, ctx.currentTime + 0.2); // Sol
+            gain.gain.setValueAtTime(0.3, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+            osc.start(); osc.stop(ctx.currentTime + 0.4);
+        }
+
+        function sonidoError() {
+            const ctx = getAudioCtx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(200, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(80, ctx.currentTime + 0.3);
+            gain.gain.setValueAtTime(0.3, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+            osc.start(); osc.stop(ctx.currentTime + 0.3);
+        }
+
+        function sonidoFelicitacion() {
+            const ctx = getAudioCtx();
+            const notas = [523, 659, 784, 1047];
+            notas.forEach((freq, i) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.15);
+                gain.gain.setValueAtTime(0.3, ctx.currentTime + i * 0.15);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.15 + 0.3);
+                osc.start(ctx.currentTime + i * 0.15);
+                osc.stop(ctx.currentTime + i * 0.15 + 0.3);
+            });
+        }
+
+        function toggleMusica() {
+            musicaActiva = !musicaActiva;
+            const sw = document.getElementById('switch-musica');
+            if (musicaActiva) {
+                sw.classList.add('on');
+                iniciarMusica();
+            } else {
+                sw.classList.remove('on');
+                detenerMusica();
+            }
+        }
+
+        function iniciarMusica() {
+            if (musicaNodo) return;
+            const ctx = getAudioCtx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.frequency.value = 220;
+            osc.type = 'sine';
+            gain.gain.value = 0.03;
+            osc.start();
+            musicaNodo = { osc, gain };
+        }
+
+        function detenerMusica() {
+            if (musicaNodo) {
+                try { musicaNodo.osc.stop(); } catch(e) {}
+                musicaNodo = null;
+            }
+        }
+
+        // --- 1. PERFIL ---
+        window.seleccionarPerfil = (perfil) => {
+            perfilActual = perfil;
+            const perfilData = datos.perfiles[perfil];
+            if (perfilData.nombre) {
+                datos.perfilActivo = perfil;
+                actualizarRacha(perfil);
+                guardarDatos();
+                irADashboard();
+            } else {
+                mostrarPantalla('pantalla-nombre');
+                document.getElementById('input-nombre-usuario').value = "";
+                document.getElementById('input-nombre-usuario').focus();
+            }
+        };
+
+        window.guardarNombre = () => {
+            const nombre = document.getElementById('input-nombre-usuario').value.trim();
+            if (nombre.length < 2) { alert("Escribe tu nombre (mínimo 2 letras)."); return; }
+            datos.perfiles[perfilActual].nombre = nombre;
+            datos.perfilActivo = perfilActual;
+            actualizarRacha(perfilActual);
+            guardarDatos();
+            actualizarBadgesPerfiles();
+            irADashboard();
+        };
+
+        window.cambiarNombre = () => {
+            const nuevoNombre = prompt("Escribe tu nuevo nombre:", datos.perfiles[datos.perfilActivo].nombre);
+            if (nuevoNombre && nuevoNombre.trim().length >= 2) {
+                datos.perfiles[datos.perfilActivo].nombre = nuevoNombre.trim();
+                guardarDatos();
+                actualizarBadgesPerfiles();
+                actualizarDashboard();
+                irAEstadisticas();
+                alert("✅ Nombre actualizado");
+            }
+        };
+
+        function actualizarRacha(perfil) {
+            const pd = datos.perfiles[perfil];
+            const hoy = new Date().toDateString();
+            if (pd.ultimaVisita === hoy) return;
+            if (pd.ultimaVisita) {
+                const ayer = new Date(); ayer.setDate(ayer.getDate() - 1);
+                pd.racha = pd.ultimaVisita === ayer.toDateString() ? pd.racha + 1 : 1;
+            } else { pd.racha = 1; }
+            pd.ultimaVisita = hoy;
+            guardarDatos();
+        }
+
+        // --- 2. DASHBOARD ---
+        window.irADashboard = () => {
+            if (!datos.perfilActivo) { mostrarPantalla('pantalla-perfiles'); return; }
+            actualizarDashboard();
+            mostrarPantalla('pantalla-dashboard');
+        };
+
+        function actualizarDashboard() {
+            const u = datos.perfiles[datos.perfilActivo];
+            const inicial = u.nombre ? u.nombre.charAt(0).toUpperCase() : "?";
+            document.getElementById('avatar-inicial').innerText = inicial;
+            document.getElementById('nombre-dashboard').innerText = u.nombre || "Usuario";
+            document.getElementById('perfil-dashboard').innerText = NOMBRES_PERFILES[datos.perfilActivo];
+            document.getElementById('stat-puntos').innerText = u.puntos;
+            document.getElementById('stat-preguntas').innerText = u.preguntasTotales;
+            document.getElementById('stat-correctas').innerText = u.correctas;
+            document.getElementById('stat-incorrectas').innerText = u.incorrectas;
+            document.getElementById('stat-racha').innerText = u.racha;
+
+            const totalCaps = PERFILES[datos.perfilActivo].caps.length;
+            const capsLeidos = u.capitulosLeidos.length;
+            const porc = totalCaps > 0 ? Math.round((capsLeidos / totalCaps) * 100) : 0;
+            document.getElementById('progreso-estudio').style.width = porc + "%";
+            document.getElementById('progreso-estudio-texto').innerText = `${capsLeidos} de ${totalCaps} capítulos`;
+            document.getElementById('progreso-estudio-porcentaje').innerText = porc + "%";
+        }
+
+        window.irACapitulos = () => {
+            if (!datos.perfilActivo) { mostrarPantalla('pantalla-perfiles'); return; }
+            libroActual = 'apocalipsis';
+            document.getElementById('titulo-perfil').innerText = NOMBRES_PERFILES[datos.perfilActivo];
+            document.getElementById('subtitulo-libro').innerText = 'Apocalipsis (RV1995)';
+            const u = datos.perfiles[datos.perfilActivo];
+            const contenedor = document.getElementById('lista-capitulos');
+            contenedor.innerHTML = '';
+            
+            PERFILES[datos.perfilActivo].caps.forEach(num => {
+                const leido = u.capitulosLeidos.includes(num);
+                const div = document.createElement('div');
+                div.className = 'btn-tarjeta';
+                div.innerHTML = `<div class="icono-tarjeta">${leido ? '✅' : '📖'}</div><div><h3>Apocalipsis ${num}</h3><p>${leido ? 'Ya leído' : 'Toca para leer'}</p></div>`;
+                div.onclick = () => abrirCapitulo(num, 'apocalipsis');
+                contenedor.appendChild(div);
+            });
+
+            // Agregar Conflicto de los Siglos
+            const divConflicto = document.createElement('div');
+            divConflicto.className = 'btn-tarjeta conflicto';
+            divConflicto.innerHTML = `<div class="icono-tarjeta">📚</div><div><h3>El Conflicto de los Siglos</h3><p>Libro completo por párrafos</p></div>`;
+            divConflicto.onclick = () => irAConflicto();
+            contenedor.appendChild(divConflicto);
+
+            mostrarPantalla('pantalla-capitulos');
+        };
+
+        window.irAConflicto = () => {
+            libroActual = 'conflicto';
+            document.getElementById('titulo-perfil').innerText = 'El Conflicto de los Siglos';
+            document.getElementById('subtitulo-libro').innerText = 'Libro por párrafos';
+            const contenedor = document.getElementById('lista-capitulos');
+            contenedor.innerHTML = '<p class="sin-datos">Cargando capítulos...</p>';
+            mostrarPantalla('pantalla-capitulos');
+            
+            // Cargar capítulos del conflicto desde Firebase
+            cargarCapitulosConflicto();
+        };
+
+        async function cargarCapitulosConflicto() {
+            const contenedor = document.getElementById('lista-capitulos');
+            try {
+                const { db, ref, get } = window.firebaseRTDB;
+                const snapshot = await get(ref(db, 'conflicto'));
+                if (!snapshot.exists()) {
+                    contenedor.innerHTML = '<p class="sin-datos">No hay capítulos del Conflicto subidos aún.</p>';
+                    return;
+                }
+                const caps = snapshot.val();
+                contenedor.innerHTML = '';
+                Object.keys(caps).sort((a,b) => parseInt(a) - parseInt(b)).forEach(num => {
+                    const div = document.createElement('div');
+                    div.className = 'btn-tarjeta conflicto';
+                    div.innerHTML = `<div class="icono-tarjeta">📚</div><div><h3>Capítulo ${num}</h3><p>Toca para leer</p></div>`;
+                    div.onclick = () => abrirCapitulo(num, 'conflicto');
+                    contenedor.appendChild(div);
+                });
+            } catch (e) {
+                contenedor.innerHTML = '<p class="sin-datos">Error al cargar.</p>';
+            }
+        }
+
+        // --- 3. LECTURA ---
+        window.abrirCapitulo = async (numCapitulo, libro) => {
+            capituloActual = numCapitulo;
+            libroActual = libro || 'apocalipsis';
+            mostrarPantalla('pantalla-lectura');
+            const tituloLibro = libroActual === 'conflicto' ? 'El Conflicto de los Siglos' : 'Apocalipsis';
+            document.getElementById('titulo-lectura').innerText = `${tituloLibro} ${numCapitulo}`;
+            const textoDiv = document.getElementById('texto-biblico');
+            textoDiv.innerHTML = "<p>Buscando en la nube...</p>";
+            
+            const player = document.getElementById('reproductor');
+            player.pause(); player.src = "";
+            document.getElementById('btn-play').innerText = "▶";
+            document.getElementById('estado-audio').innerText = "Cargando...";
+
+            const u = datos.perfiles[datos.perfilActivo];
+            if (libroActual === 'apocalipsis' && !u.capitulosLeidos.includes(numCapitulo)) {
+                u.capitulosLeidos.push(numCapitulo);
+                u.puntos += 5;
+                guardarDatos();
+            }
+
+            try {
+                const { db, ref, get } = window.firebaseRTDB;
+                const path = libroActual === 'conflicto' ? `conflicto/${numCapitulo}` : `biblia/apocalipsis/${numCapitulo}`;
+                const snapshotText = await get(ref(db, path));
+                
+                if (snapshotText.exists()) {
+                    const data = snapshotText.val();
+                    let html = "";
+                    if (libroActual === 'conflicto') {
+                        // Conflicto: párrafos
+                        if (data.parrafos) {
+                            Object.keys(data.parrafos).sort((a,b) => parseInt(a) - parseInt(b)).forEach(pNum => {
+                                html += `<p><strong>${pNum}.</strong> ${data.parrafos[pNum]}</p>`;
+                            });
+                        } else {
+                            html = `<p>${data.texto || 'Sin texto'}</p>`;
+                        }
+                    } else {
+                        // Apocalipsis: versículos
+                        Object.keys(data).sort((a,b) => parseInt(a) - parseInt(b)).forEach(vNum => {
+                            html += `<p><strong>${vNum}</strong> ${data[vNum]}</p>`;
+                        });
+                    }
+                    textoDiv.innerHTML = html;
+                } else {
+                    textoDiv.innerHTML = `<p style="color:var(--naranja)">Texto no subido aún.</p>`;
+                }
+
+                const audioPath = libroActual === 'conflicto' ? `audios_conflicto/${numCapitulo}` : `audios/apocalipsis/${numCapitulo}`;
+                const snapshotAudio = await get(ref(db, audioPath));
+                if (snapshotAudio.exists()) {
+                    player.src = snapshotAudio.val().url;
+                    document.getElementById('estado-audio').innerText = "Audio listo";
+                } else {
+                    document.getElementById('estado-audio').innerText = "Sin audio";
+                }
+            } catch (e) {
+                textoDiv.innerHTML = `<p style="color:var(--rojo)">Error de conexión.</p>`;
+            }
+        };
+
+        window.toggleAudio = () => {
+            const player = document.getElementById('reproductor');
+            const btn = document.getElementById('btn-play');
+            if (!player.src) { alert("No hay audio."); return; }
+            if (player.paused) { player.play(); btn.innerText = "⏸"; document.getElementById('estado-audio').innerText = "Reproduciendo..."; }
+            else { player.pause(); btn.innerText = "▶"; document.getElementById('estado-audio').innerText = "Pausado"; }
+        };
+        window.audioTerminado = () => { document.getElementById('btn-play').innerText = "▶"; document.getElementById('estado-audio').innerText = "Audio finalizado"; };
+        window.volverACapitulos = () => { document.getElementById('reproductor').pause(); irACapitulos(); };
+
+        // --- 4. TRIVIA ---
+        window.iniciarTrivia = async () => {
+            triviaAleatoria = false;
+            await cargarPreguntas();
+        };
+
+        window.iniciarTriviaAleatoria = async () => {
+            triviaAleatoria = true;
+            await cargarPreguntas();
+        };
+
+        async function cargarPreguntas() {
+            mostrarPantalla('pantalla-trivia');
+            document.getElementById('texto-pregunta').innerText = "Cargando...";
+            document.getElementById('contenedor-opciones').innerHTML = "";
+            document.getElementById('feedback-trivia').innerText = "";
+            document.getElementById('feedback-trivia').className = 'feedback';
+            document.getElementById('btn-siguiente').style.display = "none";
+            indicePregunta = 0; puntaje = 0;
+
+            try {
+                const { db, ref, get } = window.firebaseRTDB;
+                if (triviaAleatoria) {
+                    // Cargar TODAS las trivias de apocalipsis
+                    const snapshot = await get(ref(db, 'trivias/apocalipsis'));
+                    if (snapshot.exists()) {
+                        const todas = snapshot.val();
+                        preguntasCargadas = [];
+                        Object.values(todas).forEach(arr => {
+                            if (Array.isArray(arr)) preguntasCargadas.push(...arr);
+                        });
+                        preguntasCargadas.sort(() => Math.random() - 0.5);
+                        if (preguntasCargadas.length > 20) preguntasCargadas = preguntasCargadas.slice(0, 20);
+                    } else {
+                        preguntasCargadas = [];
+                    }
+                } else {
+                    const path = libroActual === 'conflicto' ? `trivias_conflicto/${capituloActual}` : `trivias/apocalipsis/${capituloActual}`;
+                    const snapshot = await get(ref(db, path));
+                    if (snapshot.exists()) {
+                        preguntasCargadas = snapshot.val();
+                        preguntasCargadas.sort(() => Math.random() - 0.5);
+                    } else {
+                        preguntasCargadas = [];
+                    }
+                }
+
+                totalPreguntas = preguntasCargadas.length;
+                if (totalPreguntas === 0) {
+                    document.getElementById('texto-pregunta').innerText = "No hay trivias disponibles.";
+                    return;
+                }
+                mostrarPregunta();
+            } catch (e) {
+                document.getElementById('texto-pregunta').innerText = "Error al cargar.";
+            }
+        }
+
+        function actualizarBarraProgreso() {
+            const porc = (indicePregunta / totalPreguntas) * 100;
+            document.getElementById('barra-trivia').style.width = porc + "%";
+            document.getElementById('contador-aciertos').innerText = `✅ ${puntaje}`;
+        }
+
+        function mostrarPregunta() {
+            if (indicePregunta >= totalPreguntas) { mostrarResultadosFinales(); return; }
+
+            const p = preguntasCargadas[indicePregunta];
+            document.getElementById('texto-pregunta').innerText = p.pregunta;
+            document.getElementById('feedback-trivia').innerText = "";
+            document.getElementById('feedback-trivia').className = 'feedback';
+            document.getElementById('btn-siguiente').style.display = "none";
+
+            const contenedor = document.getElementById('contenedor-opciones');
+            contenedor.innerHTML = '';
+            const opcionesMezcladas = [...p.opciones].sort(() => Math.random() - 0.5);
+            opcionesMezcladas.forEach(opcion => {
+                const btn = document.createElement('button');
+                btn.className = 'opcion-btn';
+                btn.innerText = opcion;
+                btn.onclick = () => verificarRespuesta(btn, opcion, p.correcta);
+                contenedor.appendChild(btn);
+            });
+
+            actualizarBarraProgreso();
+            iniciarTimer();
+        }
+
+        function iniciarTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            tiempoRestante = 30;
+            actualizarTimer();
+            timerInterval = setInterval(() => {
+                tiempoRestante--;
+                actualizarTimer();
+                if (tiempoRestante <= 5 && tiempoRestante > 0) {
+                    document.getElementById('contador-tiempo').classList.add('urgente');
+                }
+                if (tiempoRestante <= 0) {
+                    clearInterval(timerInterval);
+                    tiempoAgotado();
+                }
+            }, 1000);
+        }
+
+        function actualizarTimer() {
+            document.getElementById('contador-tiempo').innerText = `⏱️ ${tiempoRestante}s`;
+        }
+
+        function tiempoAgotado() {
+            const botones = document.querySelectorAll('.opcion-btn');
+            botones.forEach(b => b.disabled = true);
+            const p = preguntasCargadas[indicePregunta];
+            document.getElementById('feedback-trivia').innerText = `⏰ ¡Tiempo agotado! La respuesta era: ${p.correcta}`;
+            document.getElementById('feedback-trivia').className = 'feedback error';
+            sonidoError();
+            document.getElementById('contador-tiempo').classList.remove('urgente');
+            document.getElementById('btn-siguiente').style.display = "block";
+        }
+
+        function verificarRespuesta(btnSeleccionado, opcionElegida, respuestaCorrecta) {
+            clearInterval(timerInterval);
+            document.getElementById('contador-tiempo').classList.remove('urgente');
+            const botones = document.querySelectorAll('.opcion-btn');
+            botones.forEach(b => b.disabled = true);
+
+            const esCorrecta = opcionElegida.trim().toLowerCase() === respuestaCorrecta.trim().toLowerCase();
+
+            if (esCorrecta) {
+                btnSeleccionado.classList.add('correcta');
+                document.getElementById('feedback-trivia').innerText = "🎉 ¡Excelente! ¡Correcto!";
+                document.getElementById('feedback-trivia').className = 'feedback felicitacion';
+                sonidoAcierto();
+                puntaje++;
+            } else {
+                btnSeleccionado.classList.add('incorrecta');
+                document.getElementById('feedback-trivia').innerText = `❌ ¡Está mal! La respuesta correcta es: ${respuestaCorrecta}`;
+                document.getElementById('feedback-trivia').className = 'feedback error';
+                sonidoError();
+                botones.forEach(b => {
+                    if (b.innerText.trim().toLowerCase() === respuestaCorrecta.trim().toLowerCase()) b.classList.add('correcta');
+                });
+            }
+            document.getElementById('contador-aciertos').innerText = `✅ ${puntaje}`;
+            document.getElementById('btn-siguiente').style.display = "block";
+        }
+
+        window.siguientePregunta = () => { indicePregunta++; mostrarPregunta(); };
+
+        function mostrarResultadosFinales() {
+            clearInterval(timerInterval);
+            mostrarPantalla('pantalla-resultados');
+            const porc = totalPreguntas > 0 ? Math.round((puntaje / totalPreguntas) * 100) : 0;
+            const puntosGanados = puntaje * 10;
+            const u = datos.perfiles[datos.perfilActivo];
+            
+            u.puntos += puntosGanados;
+            u.triviasJugadas++;
+            u.preguntasTotales += totalPreguntas;
+            u.correctas += puntaje;
+            u.incorrectas += (totalPreguntas - puntaje);
+            
+            if (!triviaAleatoria && libroActual === 'apocalipsis' && !u.triviasCompletadas.includes(capituloActual)) {
+                u.triviasCompletadas.push(capituloActual);
+            }
+            guardarDatos();
+            
+            document.getElementById('resultado-aciertos').innerText = puntaje;
+            document.getElementById('resultado-total').innerText = totalPreguntas;
+            document.getElementById('resultado-porcentaje').innerText = porc + "%";
+            document.getElementById('resultado-puntos').innerText = puntosGanados;
+            
+            let icono = "📖", titulo = "¡Sigue estudiando!", mensaje = "Repasa e inténtalo de nuevo.";
+            if (porc === 100) { icono = "🏆"; titulo = "¡PERFECTO!"; mensaje = "¡Sabes todo!"; sonidoFelicitacion(); }
+            else if (porc >= 80) { icono = "🎉"; titulo = "¡Excelente!"; mensaje = "¡Casi perfecto!"; sonidoFelicitacion(); }
+            else if (porc >= 60) { icono = "👍"; titulo = "¡Bien hecho!"; mensaje = "Vas por buen camino."; }
+            else if (porc >= 40) { icono = "📖"; titulo = "¡Buen intento!"; mensaje = "Sigue practicando."; }
+            else { icono = "💪"; titulo = "¡No te rindas!"; mensaje = "Vuelve a leer."; }
+            
+            document.getElementById('resultado-icono').innerText = icono;
+            document.getElementById('resultado-titulo').innerText = titulo;
+            document.getElementById('resultado-mensaje').innerText = mensaje;
+            document.getElementById('barra-trivia').style.width = "100%";
+        }
+
+        window.reiniciarTrivia = () => { if (triviaAleatoria) iniciarTriviaAleatoria(); else iniciarTrivia(); };
+        window.volverALectura = () => { clearInterval(timerInterval); mostrarPantalla('pantalla-lectura'); };
+
+        // --- 5. ESTADÍSTICAS ---
+        window.irAEstadisticas = () => {
+            const u = datos.perfiles[datos.perfilActivo];
+            const inicial = u.nombre ? u.nombre.charAt(0).toUpperCase() : "?";
+            document.getElementById('avatar-stats').innerText = inicial;
+            document.getElementById('nombre-stats').innerText = u.nombre;
+            document.getElementById('perfil-stats').innerText = NOMBRES_PERFILES[datos.perfilActivo];
+            
+            const porcExito = u.preguntasTotales > 0 ? Math.round((u.correctas / u.preguntasTotales) * 100) : 0;
+            document.getElementById('stats-puntos').innerText = u.puntos;
+            document.getElementById('stats-preguntas').innerText = u.preguntasTotales;
+            document.getElementById('stats-correctas').innerText = u.correctas;
+            document.getElementById('stats-incorrectas').innerText = u.incorrectas;
+            document.getElementById('stats-racha').innerText = u.racha;
+            document.getElementById('stats-porcentaje').innerText = porcExito + "%";
+            mostrarPantalla('pantalla-estadisticas');
+        };
+
+        window.reiniciarEstadisticas = () => {
+            if (!confirm("¿Borrar TODOS tus puntos y estadísticas?")) return;
+            const u = datos.perfiles[datos.perfilActivo];
+            u.puntos = 0; u.triviasJugadas = 0; u.preguntasTotales = 0;
+            u.correctas = 0; u.incorrectas = 0; u.capitulosLeidos = []; u.triviasCompletadas = [];
+            guardarDatos();
+            actualizarDashboard();
+            alert("✅ Estadísticas reiniciadas");
+            irADashboard();
+        };
+
+        // --- 6. ADMIN ---
+        window.pedirPin = () => {
+            const pin = prompt("PIN Admin:");
+            if (pin === "4321") { mostrarPantalla('pantalla-config'); cargarPanelPreguntas(); }
+            else if (pin !== null) { alert("PIN Incorrecto"); }
+        };
+
+        window.cambiarTabAdmin = (tab) => {
+            document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+            document.querySelector(`.admin-tab[onclick*="${tab}"]`).classList.add('active');
+            document.getElementById(`admin-${tab}`).classList.add('active');
+            if (tab === 'preguntas') cargarPanelPreguntas();
+            if (tab === 'biblia') cargarPanelBiblia();
+            if (tab === 'conflicto') cargarPanelConflicto();
+            if (tab === 'audios') cargarPanelAudios();
+        };
+
+        async function cargarPanelPreguntas() {
+            const contenedor = document.getElementById('contenedor-preguntas-admin');
+            contenedor.innerHTML = '<p class="sin-datos">Cargando...</p>';
+            try {
+                const { db, ref, get } = window.firebaseRTDB;
+                const snapshot = await get(ref(db, 'trivias/apocalipsis'));
+                if (!snapshot.exists()) { contenedor.innerHTML = '<p class="sin-datos">No hay preguntas.</p>'; return; }
+                const todas = snapshot.val();
+                contenedor.innerHTML = '';
+                Object.keys(todas).sort((a,b) => parseInt(a)-parseInt(b)).forEach(cap => {
+                    const preguntas = todas[cap];
+                    if (!preguntas || preguntas.length === 0) return;
+                    const bloque = document.createElement('div');
+                    bloque.className = 'capitulo-admin-bloque';
+                    bloque.innerHTML = `<div class="capitulo-admin-titulo"><span>📖 Cap. ${cap} (${preguntas.length})</span><button class="btn-eliminar-cap" onclick="eliminarCapituloCompleto(${cap})">🗑️ Borrar</button></div>`;
+                    preguntas.forEach((p, i) => {
+                        const item = document.createElement('div');
+                        item.className = 'pregunta-admin-item';
+                        item.innerHTML = `<div class="pregunta-info"><strong>${i+1}.</strong> ${p.pregunta}<br><span class="correcta-admin">✓ ${p.correcta}</span></div><button class="btn-eliminar" onclick="eliminarPregunta(${cap}, ${i})">🗑️</button>`;
+                        bloque.appendChild(item);
+                    });
+                    contenedor.appendChild(bloque);
+                });
+            } catch(e) { contenedor.innerHTML = '<p class="sin-datos">Error.</p>'; }
+        }
+
+        window.eliminarPregunta = async (cap, idx) => {
+            if (!confirm(`¿Eliminar pregunta del cap. ${cap}?`)) return;
+            try {
+                const { db, ref, get, set } = window.firebaseRTDB;
+                const snap = await get(ref(db, `trivias/apocalipsis/${cap}`));
+                if (snap.exists()) {
+                    let preguntas = snap.val();
+                    preguntas.splice(idx, 1);
+                    await set(ref(db, `trivias/apocalipsis/${cap}`), preguntas);
+                    alert("✅ Eliminada");
+                    cargarPanelPreguntas();
+                }
+            } catch(e) { alert("Error"); }
+        };
+
+        window.eliminarCapituloCompleto = async (cap) => {
+            if (!confirm(`¿Eliminar TODAS las preguntas del cap. ${cap}?`)) return;
+            try {
+                const { db, ref, remove } = window.firebaseRTDB;
+                await remove(ref(db, `trivias/apocalipsis/${cap}`));
+                alert("✅ Capítulo eliminado");
+                cargarPanelPreguntas();
+            } catch(e) { alert("Error"); }
+        };
+
+        async function cargarPanelBiblia() {
+            const contenedor = document.getElementById('contenedor-biblia-admin');
+            contenedor.innerHTML = '<p class="sin-datos">Cargando...</p>';
+            try {
+                const { db, ref, get } = window.firebaseRTDB;
+                const snapshot = await get(ref(db, 'biblia/apocalipsis'));
+                if (!snapshot.exists()) { contenedor.innerHTML = '<p class="sin-datos">No hay texto bíblico.</p>'; return; }
+                const caps = snapshot.val();
+                contenedor.innerHTML = '';
+                Object.keys(caps).sort((a,b) => parseInt(a)-parseInt(b)).forEach(cap => {
+                    const vers = caps[cap];
+                    const num = Object.keys(vers).length;
+                    const div = document.createElement('div');
+                    div.className = 'capitulo-admin-bloque';
+                    div.innerHTML = `<div class="capitulo-admin-titulo"><span>📖 Cap. ${cap} (${num} vers.)</span><button class="btn-eliminar-cap" onclick="eliminarCapituloBiblia(${cap})">🗑️</button></div><div class="contenido-admin">${vers['1'] ? vers['1'].substring(0, 100) + '...' : ''}</div>`;
+                    contenedor.appendChild(div);
+                });
+            } catch(e) { contenedor.innerHTML = '<p class="sin-datos">Error.</p>'; }
+        }
+
+        window.eliminarCapituloBiblia = async (cap) => {
+            if (!confirm(`¿Eliminar cap. ${cap}?`)) return;
+            try {
+                const { db, ref, remove } = window.firebaseRTDB;
+                await remove(ref(db, `biblia/apocalipsis/${cap}`));
+                alert("✅ Eliminado");
+                cargarPanelBiblia();
+            } catch(e) { alert("Error"); }
+        };
+
+        async function cargarPanelConflicto() {
+            const contenedor = document.getElementById('contenedor-conflicto-admin');
+            contenedor.innerHTML = '<p class="sin-datos">Cargando...</p>';
+            try {
+                const { db, ref, get } = window.firebaseRTDB;
+                const snapshot = await get(ref(db, 'conflicto'));
+                if (!snapshot.exists()) { contenedor.innerHTML = '<p class="sin-datos">No hay capítulos del Conflicto.</p>'; return; }
+                const caps = snapshot.val();
+                contenedor.innerHTML = '';
+                Object.keys(caps).sort((a,b) => parseInt(a)-parseInt(b)).forEach(cap => {
+                    const data = caps[cap];
+                    const numParrafos = data.parrafos ? Object.keys(data.parrafos).length : 0;
+                    const div = document.createElement('div');
+                    div.className = 'capitulo-admin-bloque';
+                    div.innerHTML = `<div class="capitulo-admin-titulo"><span>📚 Cap. ${cap} (${numParrafos} párrafos)</span><button class="btn-eliminar-cap" onclick="eliminarCapituloConflicto(${cap})">🗑️</button></div>`;
+                    contenedor.appendChild(div);
+                });
+            } catch(e) { contenedor.innerHTML = '<p class="sin-datos">Error.</p>'; }
+        }
+
+        window.eliminarCapituloConflicto = async (cap) => {
+            if (!confirm(`¿Eliminar capítulo ${cap} del Conflicto?`)) return;
+            try {
+                const { db, ref, remove } = window.firebaseRTDB;
+                await remove(ref(db, `conflicto/${cap}`));
+                alert("✅ Eliminado");
+                cargarPanelConflicto();
+            } catch(e) { alert("Error"); }
+        };
+
+        async function cargarPanelAudios() {
+            const contenedor = document.getElementById('contenedor-audios-admin');
+            contenedor.innerHTML = '<p class="sin-datos">Cargando...</p>';
+            try {
+                const { db, ref, get } = window.firebaseRTDB;
+                const snapshot = await get(ref(db, 'audios/apocalipsis'));
+                if (!snapshot.exists()) { contenedor.innerHTML = '<p class="sin-datos">No hay audios.</p>'; return; }
+                const audios = snapshot.val();
+                contenedor.innerHTML = '';
+                Object.keys(audios).sort((a,b) => parseInt(a)-parseInt(b)).forEach(cap => {
+                    const div = document.createElement('div');
+                    div.className = 'capitulo-admin-bloque';
+                    div.innerHTML = `<div class="capitulo-admin-titulo"><span>🎵 Cap. ${cap}</span><button class="btn-eliminar-cap" onclick="eliminarAudio(${cap})">🗑️</button></div><div class="contenido-admin"><audio controls src="${audios[cap].url}" style="width:100%"></audio></div>`;
+                    contenedor.appendChild(div);
+                });
+            } catch(e) { contenedor.innerHTML = '<p class="sin-datos">Error.</p>'; }
+        }
+
+        window.eliminarAudio = async (cap) => {
+            if (!confirm(`¿Eliminar audio del cap. ${cap}?`)) return;
+            try {
+                const { db, ref, remove } = window.firebaseRTDB;
+                await remove(ref(db, `audios/apocalipsis/${cap}`));
+                alert("✅ Eliminado");
+                cargarPanelAudios();
+            } catch(e) { alert("Error"); }
+        };
+
+        // --- 7. PLANTILLAS ---
+        window.descargarPlantilla = (tipo) => {
+            let datosP = [], nombre = "";
+            if (tipo === 'biblia') {
+                datosP = [["Libro","Capitulo","Versiculo","Texto"],["Apocalipsis",1,1,"La revelación de Jesucristo..."]];
+                nombre = "Plantilla_Biblia.xlsx";
+            } else if (tipo === 'conflicto') {
+                datosP = [["Libro","Capitulo","Parrafo","Texto"],["El Conflicto de los Siglos",1,1,"Texto del párrafo 1..."]];
+                nombre = "Plantilla_Conflicto.xlsx";
+            } else if (tipo === 'audios') {
+                datosP = [["Libro","Capitulo","url_audio"],["Apocalipsis",1,"https://.../cap1.mp3"]];
+                nombre = "Plantilla_Audios.xlsx";
+            } else if (tipo === 'trivias') {
+                datosP = [["Libro","Capitulo","pregunta","opcion_a","opcion_b","opcion_c","opcion_d","respuesta_correcta"],["Apocalipsis",1,"¿Quién escribió Apocalipsis?","Juan","Pedro","Pablo","Mateo","Juan"]];
+                nombre = "Plantilla_Trivias.xlsx";
+            }
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(datosP);
+            ws['!cols'] = [{wch:20},{wch:10},{wch:10},{wch:80},{wch:15},{wch:15},{wch:15},{wch:15}];
+            XLSX.utils.book_append_sheet(wb, ws, "Plantilla");
+            XLSX.writeFile(wb, nombre);
+        };
+
+        window.leerExcelParaPreview = (evento) => {
+            const archivo = evento.target.files[0];
+            if (!archivo) return;
+            const lector = new FileReader();
+            lector.onload = function(e) {
+                const data = new Uint8Array(e.target.result);
+                const wb = XLSX.read(data, { type: 'array' });
+                const hoja = wb.Sheets[wb.SheetNames[0]];
+                const filas = XLSX.utils.sheet_to_json(hoja);
+                if (filas.length === 0) { alert("Vacío."); return; }
+                const cols = Object.keys(filas[0]);
+                let tipo = "", nombre = "";
+                if (cols.includes("Parrafo")) { tipo = "conflicto"; nombre = "Conflicto"; }
+                else if (cols.includes("Versiculo") || cols.includes("Versículo")) { tipo = "biblia"; nombre = "Biblia"; }
+                else if (cols.includes("url_audio")) { tipo = "audios"; nombre = "Audios"; }
+                else if (cols.includes("pregunta") && cols.includes("respuesta_correcta")) { tipo = "trivias"; nombre = "Trivias"; }
+                else { alert("❌ No reconocida."); evento.target.value = ""; return; }
+                datosTemporalesExcel = filas;
+                tipoTemporalExcel = tipo;
+                document.getElementById('info-tipo-detectado').innerText = `✅ ${nombre} (${filas.length} filas)`;
+                generarPreviewVisual(filas, tipo);
+                mostrarPantalla('pantalla-preview');
+            };
+            lector.readAsArrayBuffer(archivo);
+        };
+
+        function generarPreviewVisual(filas, tipo) {
+            const cont = document.getElementById('contenido-preview');
+            cont.innerHTML = "";
+            if (tipo === 'trivias') {
+                filas.slice(0, 5).forEach(f => {
+                    cont.innerHTML += `<div class="versiculo-preview"><strong>Cap. ${f.Capitulo}:</strong> ${f.pregunta}<br><span style="color:var(--verde);font-size:12px;">✓ ${f.respuesta_correcta}</span></div>`;
+                });
+            } else if (tipo === 'biblia' || tipo === 'conflicto') {
+                const ag = {};
+                filas.forEach(f => { const c = f.Capitulo; if(!ag[c]) ag[c] = []; ag[c].push(f); });
+                const primer = Object.keys(ag)[0];
+                if(primer) {
+                    cont.innerHTML += `<h3 style="color:var(--dorado);margin-bottom:10px;">Cap. ${primer}</h3>`;
+                    ag[primer].slice(0, 6).forEach(v => {
+                        const txt = v.Texto.length > 80 ? v.Texto.substring(0, 80) + "..." : v.Texto;
+                        const num = v.Versiculo || v.Parrafo;
+                        cont.innerHTML += `<div class="versiculo-preview"><strong>${num}</strong> ${txt}</div>`;
+                    });
+                }
+            } else if (tipo === 'audios') {
+                filas.slice(0, 5).forEach(f => {
+                    cont.innerHTML += `<div class="versiculo-preview"><strong>Cap. ${f.Capitulo}:</strong><br><span style="font-size:10px;color:var(--gris);">${f.url_audio}</span></div>`;
+                });
+            }
+        }
+
+        window.cancelarSubida = () => {
+            datosTemporalesExcel = []; tipoTemporalExcel = "";
+            document.getElementById('archivo-excel').value = "";
+            mostrarPantalla('pantalla-config');
+        };
+
+        window.confirmarSubidaFirebase = async () => {
+            if (datosTemporalesExcel.length === 0) return;
+            const btn = document.querySelector('#pantalla-preview .btn-principal');
+            btn.disabled = true; btn.innerText = "Subiendo...";
+            const { db, ref, set } = window.firebaseRTDB;
+            let cont = 0;
+            try {
+                if (tipoTemporalExcel === 'biblia') {
+                    const libros = {};
+                    datosTemporalesExcel.forEach(f => {
+                        const lib = (f.Libro || "apocalipsis").toLowerCase().trim();
+                        const cap = f.Capitulo, ver = f.Versiculo, txt = f.Texto;
+                        if (!libros[lib]) libros[lib] = {};
+                        if (!libros[lib][cap]) libros[lib][cap] = {};
+                        libros[lib][cap][ver] = txt; cont++;
+                    });
+                    for (const [lib, caps] of Object.entries(libros))
+                        for (const [cap, vers] of Object.entries(caps))
+                            await set(ref(db, `biblia/${lib}/${cap}`), vers);
+                } else if (tipoTemporalExcel === 'conflicto') {
+                    const caps = {};
+                    datosTemporalesExcel.forEach(f => {
+                        const cap = f.Capitulo, par = f.Parrafo, txt = f.Texto;
+                        if (!caps[cap]) caps[cap] = { parrafos: {} };
+                        caps[cap].parrafos[par] = txt; cont++;
+                    });
+                    for (const [cap, data] of Object.entries(caps))
+                        await set(ref(db, `conflicto/${cap}`), data);
+                } else if (tipoTemporalExcel === 'audios') {
+                    for (const f of datosTemporalesExcel) {
+                        const lib = (f.Libro || "apocalipsis").toLowerCase().trim();
+                        const path = lib === 'conflicto' ? `audios_conflicto/${f.Capitulo}` : `audios/${lib}/${f.Capitulo}`;
+                        await set(ref(db, path), { url: f.url_audio });
+                        cont++;
+                    }
+                } else if (tipoTemporalExcel === 'trivias') {
+                    const ag = {};
+                    datosTemporalesExcel.forEach(t => {
+                        const lib = (t.Libro || "apocalipsis").toLowerCase().trim();
+                        const cap = t.Capitulo;
+                        const key = lib === 'conflicto' ? 'trivias_conflicto' : 'trivias/apocalipsis';
+                        if (!ag[key]) ag[key] = {};
+                        if (!ag[key][cap]) ag[key][cap] = [];
+                        const opciones = [t.opcion_a, t.opcion_b, t.opcion_c, t.opcion_d].filter(o => o);
+                        ag[key][cap].push({ pregunta: t.pregunta, opciones, correcta: t.respuesta_correcta });
+                        cont++;
+                    });
+                    for (const [key, caps] of Object.entries(ag))
+                        for (const [cap, preg] of Object.entries(caps))
+                            await set(ref(db, `${key}/${cap}`), preg);
+                }
+                document.getElementById('info-tipo-detectado').innerHTML = `✅ ¡Éxito! ${cont} registros subidos.`;
+                document.getElementById('info-tipo-detectado').style.background = "rgba(76,175,80,0.4)";
+                setTimeout(() => { cancelarSubida(); btn.disabled = false; btn.innerText = "✅ Confirmar"; }, 2500);
+            } catch (error) {
+                document.getElementById('info-tipo-detectado').innerHTML = `❌ Error: ${error.message}`;
+                document.getElementById('info-tipo-detectado').style.background = "rgba(244,67,54,0.4)";
+                btn.disabled = false; btn.innerText = "✅ Reintentar";
+            }
+        };
+
+        function mostrarPantalla(id) {
+            document.querySelectorAll('.pantalla').forEach(p => p.classList.remove('activa'));
+            document.getElementById(id).classList.add('activa');
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
