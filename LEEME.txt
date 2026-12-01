@@ -1,0 +1,49 @@
+CONEXIÓN BÍBLICA 2027 · Hecha por Nabby Ministerio
+====================================================
+
+CONTENIDO
+- index.html ............ la app completa
+- manifest.json, sw.js .. para instalarla como app y usarla sin internet
+- icono-192.png, icono-512.png, favicon.ico ... íconos
+- database.rules.json ... reglas de seguridad de Firebase
+
+USUARIOS
+- Los usuarios NO usan correo: eligen su perfil, escriben su nombre y una clave de 4 números.
+- Solo el ADMINISTRADOR entra con correo y contraseña.
+
+PASO 1 · Crear la cuenta de administrador (una sola vez)
+1. Entra a console.firebase.google.com → proyecto conebi27.
+2. Authentication → Método de acceso → activa "Correo electrónico/contraseña".
+3. Authentication → Usuarios → "Agregar usuario": escribe tu correo y una contraseña.
+4. Copia el "UID de usuario" que aparece en la lista.
+5. Realtime Database → Datos → agrega:   admins → (tu UID) → true   (booleano, no texto).
+   (Si entras a la app como admin sin este paso, la app te muestra el UID que debes agregar.)
+
+PASO 2 · Reglas de seguridad
+Realtime Database → Reglas → borra todo, pega el contenido de database.rules.json → Publicar.
+(Hazlo después del paso 1, porque las reglas solo dejan subir contenido al admin.)
+
+PASO 3 · Publicar la app (gratis) con Firebase Hosting
+En una computadora con Node.js instalado:
+   npm install -g firebase-tools
+   firebase login
+   firebase init hosting      (elige el proyecto conebi27; carpeta pública: la carpeta con estos archivos;
+                                responde "No" a "single-page app" y "No" a sobrescribir index.html)
+   firebase deploy
+Quedará en:  https://conebi27.web.app
+Cada vez que cambies archivos, vuelve a ejecutar:  firebase deploy
+
+PASO 4 · Subir el contenido (desde la app, como admin)
+Toca "⚙️ Admin" en la pantalla de perfiles → entra con tu correo.
+- Pestaña "Subir" → "Seleccionar Excel": textos, audios y trivias.
+- Al subir trivias se reemplazan SOLO los capítulos que vienen en el Excel.
+- Después de subir textos del Conflicto, abre una vez la pestaña "Textos → Conflicto".
+
+INSTALAR COMO APP
+- Android: abre la dirección en Chrome → "Instalar app".
+- iPhone/iPad: abre en Safari → Compartir → "Agregar a pantalla de inicio".
+- Windows/Mac: en Chrome o Edge, botón "Instalar" en la barra de direcciones.
+
+ETAPAS 2027 (ya están en el plan de estudio de la app)
+Abraham (iglesia local): mayo · Moisés (distrito): junio · José (asociación): julio · Salomón (unión): 11 de septiembre.
+Cada usuario puede poner el día exacto de su etapa local en "Yo".
